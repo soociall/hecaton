@@ -38,8 +38,8 @@ Hecaton hecaton = Hecaton.builder()
 if (hecaton.license().isOperational()) {
     ModuleAccess access = hecaton.access();
 
-    access.hasModule(Module.FINANCEIRO.key(), features -> {
-        features.hasFeature(Feature.RELATORIOS.key(), parameters -> {
+    access.hasModule("financeiro", features -> {
+        features.hasFeature("relatorios", parameters -> {
             boolean advanced = parameters.getBoolean("advanced");
         });
     });

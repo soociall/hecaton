@@ -81,7 +81,7 @@ Se o arquivo tiver erros, todos são listados juntos e nada é importado.
 A skill `hecaton-catalogo` ensina o Claude Code a manter o `hecaton.yaml` e as constantes de `key` no código do produto, seguindo as regras acima. Para instalá-la no seu repositório:
 
 ```bash
-git clone --depth 1 https://github.com/soociall/hecaton.git /tmp/hecaton && cp -r /tmp/hecaton/skills/hecaton-catalogo .claude/skills/
+mkdir -p .claude/skills && tmp=$(mktemp -d) && git clone --depth 1 https://github.com/soociall/hecaton.git "$tmp" && cp -r "$tmp/skills/hecaton-catalogo" .claude/skills/
 ```
 
 Depois de uma mudança no catálogo, a skill lembra de importar o arquivo no Hecaton.

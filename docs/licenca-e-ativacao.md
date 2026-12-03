@@ -71,7 +71,7 @@ Chamadas repetidas com o mesmo `contractId`, enquanto nenhum token foi instalado
 hecaton.license().installToken(token);
 ```
 
-O `installToken` deve ser chamado no mesmo produto em execução que gerou a solicitação com `activationRequest` (ou que já ativou online com sucesso antes); sem essa chamada prévia, o SDK lança `HecatonLicenseException`. Um token inválido, ou de outro produto, também é rejeitado com `HecatonLicenseException`.
+O `installToken` deve ser chamado na mesma instalação (mesmo License Store) que gerou a solicitação com `activationRequest` (ou que já ativou online com sucesso antes); sem essa chamada prévia, o SDK lança `HecatonLicenseException`. Um token inválido, ou de outro produto, também é rejeitado com `HecatonLicenseException`.
 
 Se depois o produto passar a ter conexão, é possível ativar online com `activate`, no mesmo Contract.
 

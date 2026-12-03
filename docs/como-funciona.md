@@ -5,7 +5,7 @@ O Hecaton emite uma licença assinada para cada instalação de um produto. O pr
 ```mermaid
 flowchart LR
   H[Hecaton] -->|emite License assinada| P[Produto]
-  P -->|confere com a chave pública| P
+  P -->|confere a assinatura| V[Conferência local com a chave pública]
   P -->|sincroniza periodicamente| H
 ```
 
