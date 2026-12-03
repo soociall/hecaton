@@ -22,7 +22,7 @@ Adicione o repositório e a dependência ao `pom.xml` do produto. Não é precis
 <dependency>
   <groupId>com.soociall.hecaton</groupId>
   <artifactId>hecaton-java</artifactId>
-  <version>1.0.1</version>
+  <version>1.0.2</version>
 </dependency>
 ```
 
