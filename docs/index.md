@@ -12,9 +12,6 @@ hero:
     - theme: alt
       text: Começar a integrar
       link: /sdk-java
-    - theme: alt
-      text: Segurança
-      link: /seguranca
 
 features:
   - title: Licença assinada
