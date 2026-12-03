@@ -7,10 +7,13 @@ hero:
   tagline: Controle quais módulos e funcionalidades cada cliente pode usar, e mantenha o produto funcionando mesmo offline.
   actions:
     - theme: brand
+      text: Como funciona
+      link: /como-funciona
+    - theme: alt
       text: Começar a integrar
       link: /sdk-java
     - theme: alt
-      text: Como funciona a segurança
+      text: Segurança
       link: /seguranca
 
 features:
