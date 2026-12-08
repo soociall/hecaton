@@ -2,12 +2,19 @@
 
 O SDK Java é a forma de o produto consultar a License: ativar, verificar Modules, Features e parâmetros, sincronizar e abrir sessões de suporte remoto.
 
-- Requer **Java 17**.
+- Funciona a partir do **Java 8**, com um artefato para cada faixa de versão (veja [Instalação](#instalacao)).
 - Não depende de Spring nem de Reactor.
 - As consultas são locais e síncronas. Só `activate`, `sync` e o login de suporte usam a rede, e todos devolvem `CompletableFuture`.
 - O SDK não agenda nada sozinho: quem chama o `sync()` é o produto.
 
-## Instalação
+## Instalação {#instalacao}
+
+Escolha o artefato pela versão da JVM do produto. A API é a mesma nos dois; declare apenas um deles.
+
+| JVM do produto | Artefato |
+| --- | --- |
+| 17 ou superior | `hecaton-java` |
+| 8 a 16 | `hecaton-java8` |
 
 Adicione o repositório e a dependência ao `pom.xml` do produto. Não é preciso `settings.xml` nem token.
 
@@ -22,9 +29,45 @@ Adicione o repositório e a dependência ao `pom.xml` do produto. Não é precis
 <dependency>
   <groupId>com.soociall.hecaton</groupId>
   <artifactId>hecaton-java</artifactId>
-  <version>1.0.2</version>
+  <version>1.1.0</version>
 </dependency>
 ```
+
+### Java 8 a 16
+
+Use o mesmo `<repository>`, trocando o artefato:
+
+```xml
+<dependency>
+  <groupId>com.soociall.hecaton</groupId>
+  <artifactId>hecaton-java8</artifactId>
+  <version>1.1.0</version>
+</dependency>
+```
+
+O BouncyCastle (`org.bouncycastle:bcprov-jdk18on`) vem junto, como dependência transitiva. Os exemplos desta página que usam `Path.of(...)` (Java 11+) viram `Paths.get(...)` no Java 8.
+
+Se o produto já tiver outro BouncyCastle com Ed25519 no classpath (por exemplo, `bcprov-jdk15on` 1.70), exclua o `bcprov-jdk18on`. Os dois juntos duplicam classes e podem causar `NoSuchMethodError`, ou fazer um BouncyCastle antigo, sem Ed25519, ser carregado primeiro:
+
+```xml
+<dependency>
+  <groupId>com.soociall.hecaton</groupId>
+  <artifactId>hecaton-java8</artifactId>
+  <version>1.1.0</version>
+  <exclusions>
+    <exclusion>
+      <groupId>org.bouncycastle</groupId>
+      <artifactId>bcprov-jdk18on</artifactId>
+    </exclusion>
+  </exclusions>
+</dependency>
+```
+
+### Atualizando da 1.0.x
+
+- `HecatonLicenseData` deixou de ser um `record` e virou uma classe imutável. Afeta quem usa record patterns ou `Class.isRecord()`.
+- Os nomes das propriedades JSON de `HecatonLicenseData` agora são fixos, em `camelCase`: a estratégia de nomes de um `ObjectMapper` próprio (por exemplo, `snake_case`) não vale mais. Um store que gravou o JSON assim falha na leitura com `UnrecognizedPropertyException` ou, com `FAIL_ON_UNKNOWN_PROPERTIES` desligado, lê os campos como `null`. Converta os dados gravados para `camelCase`.
+- O transporte HTTP agora usa o `HttpURLConnection` (veja [Comunicação com o Hecaton](#comunicacao)).
 
 ## Uso mínimo
 
@@ -108,6 +151,14 @@ Para o passo a passo da ativação online e da manual (`activationRequest` e `in
 O `sync()` devolve `UNCHANGED`, `RENEWED` ou `REVOKED`. Mudanças em Modules e Features de um Contract chegam ao produto com a próxima License, entregue pelo `sync()` depois de `expiresAt`.
 
 Chamadas concorrentes ao `sync()` enquanto uma está em andamento compartilham o mesmo resultado, sem requisições duplicadas.
+
+## Comunicação com o Hecaton {#comunicacao}
+
+O SDK usa o `HttpURLConnection` da JDK:
+
+- A JDK pode reenviar um `POST` se a conexão cair sem resposta. Na ativação, se o servidor já tiver gravado a primeira chamada, o reenvio retorna `CONTRACT_ALREADY_ACTIVATED` (HTTP 409) e o produto não recebe a License.
+- No Java 8, use uma atualização recente da JVM.
+- O HTTPS usa o `SSLSocketFactory` e o `HostnameVerifier` padrão da JVM. Se o produto substituir esses padrões (`HttpsURLConnection.setDefault...`), a mudança também vale para o SDK.
 
 ## ModuleAccess
 
